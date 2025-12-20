@@ -1,4 +1,4 @@
-use godot::builtin::Dictionary;
+use godot::builtin::VarDictionary;
 use godot::classes::mesh;
 use godot::classes::IStaticBody3D;
 use godot::classes::Material;
@@ -12,11 +12,11 @@ use std::cell::OnceCell;
 use crate::settings::*;
 use crate::world::MainWorld;
 
-fn flat(chunk_position: Vector3i) -> Dictionary {
+fn flat(chunk_position: Vector3i) -> VarDictionary {
     if chunk_position.y != -1 {
-        return Dictionary::new();
+        return VarDictionary::new();
     }
-    let mut data = Dictionary::new();
+    let mut data = VarDictionary::new();
 
     for x in 0..CHUNK_SIZE_I {
         for z in 0..CHUNK_SIZE_I {
@@ -34,7 +34,7 @@ pub struct Chunk {
     chunk_position: Vector3i,
     base: Base<StaticBody3D>,
     #[var]
-    data: Dictionary,
+    data: VarDictionary,
     world: OnceCell<Gd<MainWorld>>,
     task_id: i64,
 }
@@ -276,7 +276,7 @@ impl IStaticBody3D for Chunk {
         Self {
             base,
             chunk_position: Vector3i::ZERO,
-            data: Dictionary::new(),
+            data: VarDictionary::new(),
             world: OnceCell::new(),
             task_id: -1,
         }

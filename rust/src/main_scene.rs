@@ -1,7 +1,8 @@
 use godot::classes::Control;
 use godot::classes::IControl;
+use godot::classes::ITileMap;
 use godot::classes::TextureButton;
-
+use godot::classes::TileMap;
 use godot::prelude::*;
 
 #[derive(GodotClass)]
@@ -28,5 +29,20 @@ impl IControl for MainSene {
             let mut tree = scene.base().get_tree().unwrap();
             tree.change_scene_to_packed(&load::<PackedScene>("res://world.tscn"));
         });
+    }
+}
+
+#[derive(GodotClass)]
+#[class(base=TileMap)]
+struct Map {
+    base: Base<TileMap>,
+}
+
+#[godot_api]
+impl ITileMap for Map {
+    fn init(base: Base<TileMap>) -> Self {
+        Self { base }
+    }
+    fn ready(&mut self) {
     }
 }
