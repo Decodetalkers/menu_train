@@ -40,12 +40,12 @@ impl MainWorld {
                 .posmod(CHUNK_SIZE)
                 .to_vector3i();
             let data = &chunk_bind.data;
-            if data.contains_key(sub_position.clone()) {
+            if data.contains_key(sub_position) {
                 return data.get(sub_position).unwrap().try_to().unwrap();
             }
         }
 
-        return 0;
+        0
     }
 }
 
@@ -106,7 +106,9 @@ impl INode3D for MainWorld {
                     let mut chunk = Chunk::new_alloc();
                     chunk.bind_mut().chunk_position = chunk_position;
                     self.chunks.insert(chunk_position, chunk.clone());
-                    self.base_mut().get_node_as::<Node>("TheWorld").add_child(&chunk);
+                    self.base_mut()
+                        .get_node_as::<Node>("TheWorld")
+                        .add_child(&chunk);
                     return;
                 }
             }

@@ -1,11 +1,11 @@
 use godot::prelude::*;
 
-mod player;
-mod world;
-mod main_scene;
-mod splash;
-mod settings;
 mod chunk;
+mod main_scene;
+mod player;
+mod settings;
+mod splash;
+mod world;
 
 struct MyExtension;
 

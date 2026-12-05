@@ -1,5 +1,4 @@
 use godot::builtin::VarDictionary;
-use godot::classes::mesh;
 use godot::classes::BoxShape3D;
 use godot::classes::CollisionShape3D;
 use godot::classes::IStaticBody3D;
@@ -7,6 +6,7 @@ use godot::classes::Material;
 use godot::classes::MeshInstance3D;
 use godot::classes::StaticBody3D;
 use godot::classes::SurfaceTool;
+use godot::classes::mesh;
 use godot::prelude::*;
 use std::cell::OnceCell;
 
@@ -80,7 +80,7 @@ fn is_block_transparent(block_id: i32) -> bool {
     block_id == 0 || (block_id > 25 && block_id < 30)
 }
 
-fn draw_block_face(surface_tool: &mut SurfaceTool, verts: [Vector3; 4], uvs: &Vec<Vector2>) {
+fn draw_block_face(surface_tool: &mut SurfaceTool, verts: [Vector3; 4], uvs: &[Vector2]) {
     surface_tool.set_uv(uvs[1]);
     surface_tool.add_vertex(verts[1]);
     surface_tool.set_uv(uvs[2]);
@@ -198,10 +198,10 @@ impl Chunk {
         let mut other_block_id = 0;
         if other_block_position.x == -1 {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position.clone()) {
+        } else if self.data.contains_key(other_block_position) {
             other_block_id = self
                 .data
-                .get(other_block_position.clone())
+                .get(other_block_position)
                 .unwrap()
                 .try_to()
                 .unwrap();
@@ -215,10 +215,10 @@ impl Chunk {
         other_block_id = 0;
         if other_block_position.x == CHUNK_SIZE_I {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position.clone()) {
+        } else if self.data.contains_key(other_block_position) {
             other_block_id = self
                 .data
-                .get(other_block_position.clone())
+                .get(other_block_position)
                 .unwrap()
                 .try_to()
                 .unwrap();
@@ -232,10 +232,10 @@ impl Chunk {
         other_block_id = 0;
         if other_block_position.z == -1 {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position.clone()) {
+        } else if self.data.contains_key(other_block_position) {
             other_block_id = self
                 .data
-                .get(other_block_position.clone())
+                .get(other_block_position)
                 .unwrap()
                 .try_to()
                 .unwrap();
@@ -249,10 +249,10 @@ impl Chunk {
         other_block_id = 0;
         if other_block_position.z == CHUNK_SIZE_I {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position.clone()) {
+        } else if self.data.contains_key(other_block_position) {
             other_block_id = self
                 .data
-                .get(other_block_position.clone())
+                .get(other_block_position)
                 .unwrap()
                 .try_to()
                 .unwrap();
@@ -266,34 +266,42 @@ impl Chunk {
         other_block_id = 0;
         if other_block_position.y == -1 {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position.clone()) {
+        } else if self.data.contains_key(other_block_position) {
             other_block_id = self
                 .data
-                .get(other_block_position.clone())
+                .get(other_block_position)
                 .unwrap()
                 .try_to()
                 .unwrap();
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(surface_tool, [verts[4], verts[5], verts[0], verts[1]], &bottom_uvs);
+            draw_block_face(
+                surface_tool,
+                [verts[4], verts[5], verts[0], verts[1]],
+                &bottom_uvs,
+            );
         }
 
         other_block_position = block_sub_position + Vector3i::UP;
         other_block_id = 0;
         if other_block_position.y == CHUNK_SIZE_I {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position.clone()) {
+        } else if self.data.contains_key(other_block_position) {
             other_block_id = self
                 .data
-                .get(other_block_position.clone())
+                .get(other_block_position)
                 .unwrap()
                 .try_to()
                 .unwrap();
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(surface_tool, [verts[2], verts[3], verts[6], verts[7]], &top_uvs);
+            draw_block_face(
+                surface_tool,
+                [verts[2], verts[3], verts[6], verts[7]],
+                &top_uvs,
+            );
         }
     }
 }
