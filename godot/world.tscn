@@ -1,17 +1,26 @@
-[gd_scene load_steps=3 format=3 uid="uid://bhevn517b6i3b"]
+[gd_scene format=3 uid="uid://bhevn517b6i3b"]
 
 [ext_resource type="PackedScene" uid="uid://b30boxn2da4ax" path="res://player.tscn" id="1_f3sb7"]
 
-[sub_resource type="Environment" id="Environment_gv5m4"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tlwt5"]
 
-[node name="World3d" type="MainWorld"]
+[sub_resource type="Sky" id="Sky_fj7yv"]
+sky_material = SubResource("ProceduralSkyMaterial_tlwt5")
 
-[node name="Player" parent="." instance=ExtResource("1_f3sb7")]
+[sub_resource type="Environment" id="Environment_f3sb7"]
+background_mode = 2
+sky = SubResource("Sky_fj7yv")
+tonemap_mode = 2
+fog_enabled = true
+fog_sky_affect = 0.478
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_gv5m4")
+[node name="World3d" type="MainWorld" unique_id=306629010]
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="WorldEnvironment"]
-transform = Transform3D(1, 0, 0, 0, 0.600364, 0.799727, 0, -0.799727, 0.600364, 0, 0, 0)
+[node name="Player" parent="." unique_id=992999669 instance=ExtResource("1_f3sb7")]
 
-[node name="TheWorld" type="Node" parent="."]
+[node name="TheWorld" type="Node" parent="." unique_id=2033807126]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1997589889]
+environment = SubResource("Environment_f3sb7")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="WorldEnvironment" unique_id=1838917160]

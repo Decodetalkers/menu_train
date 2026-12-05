@@ -1,5 +1,7 @@
 use godot::builtin::VarDictionary;
 use godot::classes::mesh;
+use godot::classes::BoxShape3D;
+use godot::classes::CollisionShape3D;
 use godot::classes::IStaticBody3D;
 use godot::classes::Material;
 use godot::classes::MeshInstance3D;
@@ -29,10 +31,8 @@ fn flat(chunk_position: Vector3i) -> VarDictionary {
 #[derive(GodotClass)]
 #[class(base=StaticBody3D)]
 pub struct Chunk {
-    #[var]
     pub chunk_position: Vector3i,
     base: Base<StaticBody3D>,
-    #[var]
     pub data: VarDictionary,
     world: OnceCell<Gd<MainWorld>>,
 }
@@ -98,7 +98,6 @@ fn draw_block_face(surface_tool: &mut SurfaceTool, verts: &Vec<Vector3>, uvs: &V
 
 #[godot_api]
 impl Chunk {
-    #[func]
     pub fn generate_chunk_mesh(mut this: Gd<Self>) {
         let mut this = this.bind_mut();
         if this.data.is_empty() {
@@ -124,9 +123,41 @@ impl Chunk {
         let mut mi = MeshInstance3D::new_alloc();
         mi.set_mesh(&array_mesh);
 
-        mi.set_material_overlay(&load::<Material>("res://meterials/material.tres"));
+        mi.set_material_override(&load::<Material>("res://meterials/material.tres"));
 
-        this.base_mut().add_child(&mi);
+        this.base_mut()
+            .callable("add_child")
+            .call_deferred(&[mi.to_variant()]);
+    }
+
+    fn generate_chunk_collider(&mut self) {
+        if self.data.is_empty() {
+            self.create_block_collider(Vector3i::ZERO);
+            self.base_mut().set_collision_layer(0);
+            self.base_mut().set_collision_mask(0);
+            return;
+        }
+        self.base_mut().set_collision_layer(0xFFFFF);
+        self.base_mut().set_collision_mask(0xFFFFF);
+        let mut positions = vec![];
+        for block_position in self.data.keys_shared() {
+            let block_id = self.data.get(&block_position).unwrap();
+            let block_id: i32 = block_id.try_to().unwrap();
+            if block_id != 27 && block_id != 28 {
+                positions.push(block_position.try_to().unwrap());
+            }
+        }
+        for position in positions {
+            self.create_block_collider(position);
+        }
+    }
+
+    fn create_block_collider(&mut self, block_sub_position: Vector3i) {
+        let mut collider = CollisionShape3D::new_alloc();
+        let shape = BoxShape3D::new_gd();
+        collider.set_shape(&shape);
+        collider.get_transform().origin = block_sub_position.to_vector3() + Vector3::ONE / 2.;
+        self.base_mut().add_child(&collider);
     }
 
     fn draw_block_mesh(
@@ -292,7 +323,12 @@ impl IStaticBody3D for Chunk {
         self.base_mut().set_transform(transform);
         self.data = flat(self.chunk_position);
 
+        let name = self.chunk_position.to_string();
+        self.base_mut().set_name(&name);
+
+        self.generate_chunk_collider();
         let this = self.to_gd();
+
         let _guard = self.base_mut();
 
         godot::task::spawn(async move {
