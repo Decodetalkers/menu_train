@@ -8,6 +8,7 @@ use godot::prelude::*;
 #[class(base=CharacterBody2D)]
 struct Player {
     base: Base<CharacterBody2D>,
+    is_attack: bool,
 }
 fn get_direction(input: &Input) -> Vector2 {
     input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -28,7 +29,10 @@ impl Player {
 #[godot_api]
 impl ICharacterBody2D for Player {
     fn init(base: Base<CharacterBody2D>) -> Self {
-        Self { base }
+        Self {
+            base,
+            is_attack: false,
+        }
     }
     fn ready(&mut self) {}
     fn physics_process(&mut self, delta: f64) {
@@ -46,10 +50,15 @@ impl ICharacterBody2D for Player {
         if input.is_action_pressed("ui_down") {
             change += Vector2::DOWN;
         }
+        if input.is_action_pressed("attack") {
+            self.is_attack = true;
+        }
         change = change * real::from_f64(delta) * 400.;
         let direction = get_direction(&input);
         let mut animate_spite = self.animate_spite();
-        if direction.is_zero_approx() {
+        if self.is_attack {
+            animate_spite.set_animation("attack");
+        } else if direction.is_zero_approx() {
             animate_spite.set_animation("idle");
         } else {
             animate_spite.set_animation("run");

@@ -5,7 +5,6 @@ use godot::classes::Material;
 use godot::classes::MeshInstance3D;
 use godot::classes::StaticBody3D;
 use godot::classes::SurfaceTool;
-use godot::classes::WorkerThreadPool;
 use godot::prelude::*;
 use std::cell::OnceCell;
 
@@ -31,12 +30,11 @@ fn flat(chunk_position: Vector3i) -> VarDictionary {
 #[class(base=StaticBody3D)]
 pub struct Chunk {
     #[var]
-    chunk_position: Vector3i,
+    pub chunk_position: Vector3i,
     base: Base<StaticBody3D>,
     #[var]
-    data: VarDictionary,
+    pub data: VarDictionary,
     world: OnceCell<Gd<MainWorld>>,
-    task_id: i64,
 }
 
 #[inline]
@@ -101,16 +99,17 @@ fn draw_block_face(surface_tool: &mut SurfaceTool, verts: &Vec<Vector3>, uvs: &V
 #[godot_api]
 impl Chunk {
     #[func]
-    pub fn generate_chunk_mesh(&mut self) {
-        if self.data.is_empty() {
+    pub fn generate_chunk_mesh(mut this: Gd<Self>) {
+        let mut this = this.bind_mut();
+        if this.data.is_empty() {
             return;
         }
         let mut surface_tool = SurfaceTool::new_gd();
         surface_tool.begin(mesh::PrimitiveType::TRIANGLES);
 
-        for block_position in self.data.keys_shared() {
-            let block_id = self.data.get(block_position.clone()).unwrap();
-            self.draw_block_mesh(
+        for block_position in this.data.keys_shared() {
+            let block_id = this.data.get(&block_position).unwrap();
+            this.draw_block_mesh(
                 &mut surface_tool,
                 block_position.clone().try_to().unwrap(),
                 block_id.try_to().unwrap(),
@@ -128,7 +127,8 @@ impl Chunk {
         let mut ma = Material::new_gd();
         ma.set_path("res://meterials/material.tres");
         mi.set_material_overlay(&ma);
-        self.base_mut().add_child(&mi);
+
+        this.base_mut().add_child(&mi);
     }
 
     fn draw_block_mesh(
@@ -278,7 +278,6 @@ impl IStaticBody3D for Chunk {
             chunk_position: Vector3i::ZERO,
             data: VarDictionary::new(),
             world: OnceCell::new(),
-            task_id: -1,
         }
     }
     fn ready(&mut self) {
@@ -291,14 +290,15 @@ impl IStaticBody3D for Chunk {
             .cast();
         self.world.set(world).unwrap();
         let mut transform = self.base().get_transform();
-        transform.origin = (self.chunk_position * (CHUNK_SIZE as i32)).cast_float();
+        transform.origin = (self.chunk_position * (CHUNK_SIZE as i32)).to_vector3();
         self.base_mut().set_transform(transform);
         self.data = flat(self.chunk_position);
-        let mut thread_pool = WorkerThreadPool::singleton();
-        let task_id = thread_pool.add_task(&Callable::from_object_method(
-            &self.to_gd(),
-            "generate_chunk_mesh",
-        ));
-        self.task_id = task_id;
+
+        let this = self.to_gd();
+        let _guard = self.base_mut();
+
+        godot::task::spawn(async move {
+            Self::generate_chunk_mesh(this);
+        });
     }
 }

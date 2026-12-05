@@ -26,7 +26,7 @@ impl IControl for MainSene {
     fn ready(&mut self) {
         let button = self.start_button();
         button.signals().pressed().connect_other(self, |scene| {
-            let mut tree = scene.base().get_tree().unwrap();
+            let mut tree = scene.base().get_tree();
             tree.change_scene_to_packed(&load::<PackedScene>("res://world.tscn"));
         });
     }
@@ -43,6 +43,5 @@ impl ITileMap for Map {
     fn init(base: Base<TileMap>) -> Self {
         Self { base }
     }
-    fn ready(&mut self) {
-    }
+    fn ready(&mut self) {}
 }

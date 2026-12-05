@@ -39,10 +39,10 @@ impl MainWorld {
         if let Some(chunk) = self.chunks.get(&chunk_position) {
             let chunk_bind = chunk.bind();
             let sub_position = block_global_position
-                .cast_float()
+                .to_vector3()
                 .posmod(CHUNK_SIZE)
-                .cast_int();
-            let data = chunk_bind.get_data();
+                .to_vector3i();
+            let data = &chunk_bind.data;
             if data.contains_key(sub_position.clone()) {
                 return data.get(sub_position).unwrap().try_to().unwrap();
             }
@@ -69,7 +69,7 @@ impl INode3D for MainWorld {
 
         let mut player_chunk: Vector3i = (player.get_transform().origin / CHUNK_SIZE)
             .round()
-            .cast_int();
+            .to_vector3i();
 
         if self.deleting || self.player_chunk != player_chunk {
             // TODO: delete away chunks
@@ -97,18 +97,17 @@ impl INode3D for MainWorld {
                 {
                     let chunk_position = Vector3i::new(x, y, z);
                     if player_chunk
-                        .cast_float()
-                        .distance_to(chunk_position.cast_float())
+                        .to_vector3()
+                        .distance_to(chunk_position.to_vector3())
                         > RENDER_DISTANCE
                     {
-                        godot_print!("abc");
                         continue;
                     }
                     if self.chunks.contains_key(&chunk_position) {
                         continue;
                     }
                     let mut chunk = Chunk::new_alloc();
-                    chunk.bind_mut().set_chunk_position(chunk_position);
+                    chunk.bind_mut().chunk_position = chunk_position;
                     self.chunks.insert(chunk_position, chunk.clone());
                     self.the_world().add_child(&chunk);
                     return;
