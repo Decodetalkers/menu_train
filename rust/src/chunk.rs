@@ -1,4 +1,3 @@
-use godot::builtin::VarDictionary;
 use godot::classes::BoxShape3D;
 use godot::classes::CollisionShape3D;
 use godot::classes::IStaticBody3D;
@@ -13,15 +12,17 @@ use std::cell::OnceCell;
 use crate::settings::*;
 use crate::world::MainWorld;
 
-fn flat(chunk_position: Vector3i) -> VarDictionary {
+use std::collections::HashMap;
+
+fn flat(chunk_position: Vector3i) -> HashMap<Vector3i, i32> {
     if chunk_position.y != -1 {
-        return VarDictionary::new();
+        return HashMap::new();
     }
-    let mut data = VarDictionary::new();
+    let mut data = HashMap::new();
 
     for x in 0..CHUNK_SIZE_I {
         for z in 0..CHUNK_SIZE_I {
-            data.set(Vector3i { x, y: 0, z }, 3);
+            data.insert(Vector3i { x, y: 0, z }, 3);
         }
     }
 
@@ -33,7 +34,7 @@ fn flat(chunk_position: Vector3i) -> VarDictionary {
 pub struct Chunk {
     pub chunk_position: Vector3i,
     base: Base<StaticBody3D>,
-    pub data: VarDictionary,
+    pub data: HashMap<Vector3i, i32>,
     world: OnceCell<Gd<MainWorld>>,
 }
 
@@ -106,13 +107,9 @@ impl Chunk {
         let mut surface_tool = SurfaceTool::new_gd();
         surface_tool.begin(mesh::PrimitiveType::TRIANGLES);
 
-        for block_position in this.data.keys_shared() {
-            let block_id = this.data.get(&block_position).unwrap();
-            this.draw_block_mesh(
-                &mut surface_tool,
-                block_position.clone().try_to().unwrap(),
-                block_id.try_to().unwrap(),
-            );
+        for block_position in this.data.keys() {
+            let block_id = this.data[&block_position];
+            this.draw_block_mesh(&mut surface_tool, *block_position, block_id);
         }
 
         surface_tool.generate_normals();
@@ -140,11 +137,10 @@ impl Chunk {
         self.base_mut().set_collision_layer(0xFFFFF);
         self.base_mut().set_collision_mask(0xFFFFF);
         let mut positions = vec![];
-        for block_position in self.data.keys_shared() {
-            let block_id = self.data.get(&block_position).unwrap();
-            let block_id: i32 = block_id.try_to().unwrap();
+        for block_position in self.data.keys() {
+            let block_id = self.data[&block_position];
             if block_id != 27 && block_id != 28 {
-                positions.push(block_position.try_to().unwrap());
+                positions.push(*block_position);
             }
         }
         for position in positions {
@@ -198,13 +194,8 @@ impl Chunk {
         let mut other_block_id = 0;
         if other_block_position.x == -1 {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position) {
-            other_block_id = self
-                .data
-                .get(other_block_position)
-                .unwrap()
-                .try_to()
-                .unwrap();
+        } else if let Some(block_id) = self.data.get(&other_block_position) {
+            other_block_id = *block_id;
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
@@ -215,13 +206,8 @@ impl Chunk {
         other_block_id = 0;
         if other_block_position.x == CHUNK_SIZE_I {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position) {
-            other_block_id = self
-                .data
-                .get(other_block_position)
-                .unwrap()
-                .try_to()
-                .unwrap();
+        } else if let Some(block_id) = self.data.get(&other_block_position) {
+            other_block_id = *block_id;
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
@@ -232,13 +218,8 @@ impl Chunk {
         other_block_id = 0;
         if other_block_position.z == -1 {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position) {
-            other_block_id = self
-                .data
-                .get(other_block_position)
-                .unwrap()
-                .try_to()
-                .unwrap();
+        } else if let Some(block_id) = self.data.get(&other_block_position) {
+            other_block_id = *block_id;
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
@@ -249,13 +230,8 @@ impl Chunk {
         other_block_id = 0;
         if other_block_position.z == CHUNK_SIZE_I {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position) {
-            other_block_id = self
-                .data
-                .get(other_block_position)
-                .unwrap()
-                .try_to()
-                .unwrap();
+        } else if let Some(block_id) = self.data.get(&other_block_position) {
+            other_block_id = *block_id;
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
@@ -266,13 +242,8 @@ impl Chunk {
         other_block_id = 0;
         if other_block_position.y == -1 {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position) {
-            other_block_id = self
-                .data
-                .get(other_block_position)
-                .unwrap()
-                .try_to()
-                .unwrap();
+        } else if let Some(block_id) = self.data.get(&other_block_position) {
+            other_block_id = *block_id;
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
@@ -287,13 +258,8 @@ impl Chunk {
         other_block_id = 0;
         if other_block_position.y == CHUNK_SIZE_I {
             other_block_id = world.get_block_global_position(other_block_position);
-        } else if self.data.contains_key(other_block_position) {
-            other_block_id = self
-                .data
-                .get(other_block_position)
-                .unwrap()
-                .try_to()
-                .unwrap();
+        } else if let Some(block_id) = self.data.get(&other_block_position) {
+            other_block_id = *block_id;
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
@@ -312,7 +278,7 @@ impl IStaticBody3D for Chunk {
         Self {
             base,
             chunk_position: Vector3i::ZERO,
-            data: VarDictionary::new(),
+            data: HashMap::new(),
             world: OnceCell::new(),
         }
     }

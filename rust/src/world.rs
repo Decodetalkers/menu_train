@@ -40,8 +40,8 @@ impl MainWorld {
                 .posmod(CHUNK_SIZE)
                 .to_vector3i();
             let data = &chunk_bind.data;
-            if data.contains_key(sub_position) {
-                return data.get(sub_position).unwrap().try_to().unwrap();
+            if let Some(position) = data.get(&sub_position) {
+                return *position;
             }
         }
 
