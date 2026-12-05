@@ -80,7 +80,7 @@ fn is_block_transparent(block_id: i32) -> bool {
     block_id == 0 || (block_id > 25 && block_id < 30)
 }
 
-fn draw_block_face(surface_tool: &mut SurfaceTool, verts: &Vec<Vector3>, uvs: &Vec<Vector2>) {
+fn draw_block_face(surface_tool: &mut SurfaceTool, verts: [Vector3; 4], uvs: &Vec<Vector2>) {
     surface_tool.set_uv(uvs[1]);
     surface_tool.add_vertex(verts[1]);
     surface_tool.set_uv(uvs[2]);
@@ -168,7 +168,30 @@ impl Chunk {
     ) {
         let verts = calculate_block_verts(block_sub_position);
         let uvs = calculate_block_uvs(block_id);
+        let mut top_uvs = uvs.clone();
+        let mut bottom_uvs = uvs.clone();
 
+        if block_id == 27 || block_id == 28 {
+            draw_block_face(surface_tool, [verts[2], verts[0], verts[7], verts[5]], &uvs);
+            draw_block_face(surface_tool, [verts[7], verts[5], verts[2], verts[5]], &uvs);
+            draw_block_face(surface_tool, [verts[3], verts[1], verts[6], verts[4]], &uvs);
+            draw_block_face(surface_tool, [verts[6], verts[4], verts[3], verts[1]], &uvs);
+            return;
+        }
+
+        if block_id == 3 {
+            top_uvs = calculate_block_uvs(0);
+            bottom_uvs = calculate_block_uvs(2);
+        } else if block_id == 5 {
+            top_uvs = calculate_block_uvs(31);
+            bottom_uvs = top_uvs.clone();
+        } else if block_id == 12 {
+            top_uvs = calculate_block_uvs(30);
+            bottom_uvs = top_uvs.clone();
+        } else if block_id == 19 {
+            top_uvs = calculate_block_uvs(4);
+            bottom_uvs = top_uvs.clone();
+        }
         let world = self.world().bind();
 
         let mut other_block_position = block_sub_position + Vector3i::LEFT;
@@ -185,11 +208,7 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(
-                surface_tool,
-                &vec![verts[2], verts[0], verts[3], verts[1]],
-                &uvs,
-            );
+            draw_block_face(surface_tool, [verts[2], verts[0], verts[3], verts[1]], &uvs);
         }
 
         other_block_position = block_sub_position * Vector3i::RIGHT;
@@ -206,14 +225,10 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(
-                surface_tool,
-                &vec![verts[7], verts[5], verts[6], verts[4]],
-                &uvs,
-            );
+            draw_block_face(surface_tool, [verts[7], verts[5], verts[6], verts[4]], &uvs);
         }
 
-        other_block_position = block_sub_position * Vector3i::FORWARD;
+        other_block_position = block_sub_position + Vector3i::FORWARD;
         other_block_id = 0;
         if other_block_position.z == -1 {
             other_block_id = world.get_block_global_position(other_block_position);
@@ -227,14 +242,10 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(
-                surface_tool,
-                &vec![verts[6], verts[4], verts[2], verts[0]],
-                &uvs,
-            );
+            draw_block_face(surface_tool, [verts[6], verts[4], verts[2], verts[0]], &uvs);
         }
 
-        other_block_position = block_sub_position * Vector3i::BACK;
+        other_block_position = block_sub_position + Vector3i::BACK;
         other_block_id = 0;
         if other_block_position.z == CHUNK_SIZE_I {
             other_block_id = world.get_block_global_position(other_block_position);
@@ -248,14 +259,10 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(
-                surface_tool,
-                &vec![verts[3], verts[1], verts[7], verts[5]],
-                &uvs,
-            );
+            draw_block_face(surface_tool, [verts[3], verts[1], verts[7], verts[5]], &uvs);
         }
 
-        other_block_position = block_sub_position * Vector3i::DOWN;
+        other_block_position = block_sub_position + Vector3i::DOWN;
         other_block_id = 0;
         if other_block_position.y == -1 {
             other_block_id = world.get_block_global_position(other_block_position);
@@ -269,14 +276,10 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(
-                surface_tool,
-                &vec![verts[4], verts[5], verts[0], verts[1]],
-                &uvs,
-            );
+            draw_block_face(surface_tool, [verts[4], verts[5], verts[0], verts[1]], &bottom_uvs);
         }
 
-        other_block_position = block_sub_position * Vector3i::UP;
+        other_block_position = block_sub_position + Vector3i::UP;
         other_block_id = 0;
         if other_block_position.y == CHUNK_SIZE_I {
             other_block_id = world.get_block_global_position(other_block_position);
@@ -290,11 +293,7 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(
-                surface_tool,
-                &vec![verts[2], verts[3], verts[6], verts[7]],
-                &uvs,
-            );
+            draw_block_face(surface_tool, [verts[2], verts[3], verts[6], verts[7]], &top_uvs);
         }
     }
 }
