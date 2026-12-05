@@ -54,10 +54,10 @@ fn calculate_block_verts(Vector3i { x, y, z }: Vector3i) -> Vec<Vector3> {
     ]
 }
 
-fn calculate_block_uvs(block_id: i32) -> Vec<Vector2> {
+fn calculate_block_uvs(block_id: i32) -> [Vector2; 4] {
     let row = (block_id / TEXTURE_SHEET_WIDTH) as f32;
     let col = (block_id % TEXTURE_SHEET_WIDTH) as f32;
-    vec![
+    [
         TEXTURE_TILE_SIZE * Vector2::new(col + 0.01, row + 0.01),
         TEXTURE_TILE_SIZE * Vector2::new(col + 0.01, row + 0.99),
         TEXTURE_TILE_SIZE * Vector2::new(col + 0.99, row + 0.01),
@@ -80,7 +80,7 @@ fn is_block_transparent(block_id: i32) -> bool {
     block_id == 0 || (block_id > 25 && block_id < 30)
 }
 
-fn draw_block_face(surface_tool: &mut SurfaceTool, verts: [Vector3; 4], uvs: &[Vector2]) {
+fn draw_block_face(surface_tool: &mut SurfaceTool, verts: [Vector3; 4], uvs: [Vector2; 4]) {
     surface_tool.set_uv(uvs[1]);
     surface_tool.add_vertex(verts[1]);
     surface_tool.set_uv(uvs[2]);
@@ -168,14 +168,14 @@ impl Chunk {
     ) {
         let verts = calculate_block_verts(block_sub_position);
         let uvs = calculate_block_uvs(block_id);
-        let mut top_uvs = uvs.clone();
-        let mut bottom_uvs = uvs.clone();
+        let mut top_uvs = uvs;
+        let mut bottom_uvs = uvs;
 
         if block_id == 27 || block_id == 28 {
-            draw_block_face(surface_tool, [verts[2], verts[0], verts[7], verts[5]], &uvs);
-            draw_block_face(surface_tool, [verts[7], verts[5], verts[2], verts[5]], &uvs);
-            draw_block_face(surface_tool, [verts[3], verts[1], verts[6], verts[4]], &uvs);
-            draw_block_face(surface_tool, [verts[6], verts[4], verts[3], verts[1]], &uvs);
+            draw_block_face(surface_tool, [verts[2], verts[0], verts[7], verts[5]], uvs);
+            draw_block_face(surface_tool, [verts[7], verts[5], verts[2], verts[5]], uvs);
+            draw_block_face(surface_tool, [verts[3], verts[1], verts[6], verts[4]], uvs);
+            draw_block_face(surface_tool, [verts[6], verts[4], verts[3], verts[1]], uvs);
             return;
         }
 
@@ -184,13 +184,13 @@ impl Chunk {
             bottom_uvs = calculate_block_uvs(2);
         } else if block_id == 5 {
             top_uvs = calculate_block_uvs(31);
-            bottom_uvs = top_uvs.clone();
+            bottom_uvs = top_uvs;
         } else if block_id == 12 {
             top_uvs = calculate_block_uvs(30);
-            bottom_uvs = top_uvs.clone();
+            bottom_uvs = top_uvs;
         } else if block_id == 19 {
             top_uvs = calculate_block_uvs(4);
-            bottom_uvs = top_uvs.clone();
+            bottom_uvs = top_uvs;
         }
         let world = self.world().bind();
 
@@ -208,7 +208,7 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(surface_tool, [verts[2], verts[0], verts[3], verts[1]], &uvs);
+            draw_block_face(surface_tool, [verts[2], verts[0], verts[3], verts[1]], uvs);
         }
 
         other_block_position = block_sub_position * Vector3i::RIGHT;
@@ -225,7 +225,7 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(surface_tool, [verts[7], verts[5], verts[6], verts[4]], &uvs);
+            draw_block_face(surface_tool, [verts[7], verts[5], verts[6], verts[4]], uvs);
         }
 
         other_block_position = block_sub_position + Vector3i::FORWARD;
@@ -242,7 +242,7 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(surface_tool, [verts[6], verts[4], verts[2], verts[0]], &uvs);
+            draw_block_face(surface_tool, [verts[6], verts[4], verts[2], verts[0]], uvs);
         }
 
         other_block_position = block_sub_position + Vector3i::BACK;
@@ -259,7 +259,7 @@ impl Chunk {
         }
 
         if block_id != other_block_id && is_block_transparent(other_block_id) {
-            draw_block_face(surface_tool, [verts[3], verts[1], verts[7], verts[5]], &uvs);
+            draw_block_face(surface_tool, [verts[3], verts[1], verts[7], verts[5]], uvs);
         }
 
         other_block_position = block_sub_position + Vector3i::DOWN;
@@ -279,7 +279,7 @@ impl Chunk {
             draw_block_face(
                 surface_tool,
                 [verts[4], verts[5], verts[0], verts[1]],
-                &bottom_uvs,
+                bottom_uvs,
             );
         }
 
@@ -300,7 +300,7 @@ impl Chunk {
             draw_block_face(
                 surface_tool,
                 [verts[2], verts[3], verts[6], verts[7]],
-                &top_uvs,
+                top_uvs,
             );
         }
     }
