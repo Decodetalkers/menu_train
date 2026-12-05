@@ -25,9 +25,6 @@ impl MainWorld {
     fn player(&self) -> Gd<CharacterBody3D> {
         self.base().get_node_as("Player")
     }
-    fn the_world(&self) -> Gd<Node> {
-        self.base().get_node_as("TheWorld")
-    }
 }
 
 #[godot_api]
@@ -109,7 +106,7 @@ impl INode3D for MainWorld {
                     let mut chunk = Chunk::new_alloc();
                     chunk.bind_mut().chunk_position = chunk_position;
                     self.chunks.insert(chunk_position, chunk.clone());
-                    self.the_world().add_child(&chunk);
+                    self.base_mut().get_node_as::<Node>("TheWorld").add_child(&chunk);
                     return;
                 }
             }

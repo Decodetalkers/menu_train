@@ -124,9 +124,7 @@ impl Chunk {
         let mut mi = MeshInstance3D::new_alloc();
         mi.set_mesh(&array_mesh);
 
-        let mut ma = Material::new_gd();
-        ma.set_path("res://meterials/material.tres");
-        mi.set_material_overlay(&ma);
+        mi.set_material_overlay(&load::<Material>("res://meterials/material.tres"));
 
         this.base_mut().add_child(&mi);
     }
