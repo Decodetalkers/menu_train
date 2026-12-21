@@ -3,6 +3,7 @@ use godot::classes::ICharacterBody3D;
 use godot::classes::Input;
 use godot::classes::InputEvent;
 use godot::classes::InputEventMouseMotion;
+use godot::classes::ProjectSettings;
 use godot::classes::input::MouseMode;
 use godot::prelude::*;
 
@@ -11,12 +12,17 @@ use godot::prelude::*;
 struct Player {
     base: Base<CharacterBody3D>,
     mouse_mention: Vector2,
+    gravity: f64,
 }
 
 #[godot_api]
 impl ICharacterBody3D for Player {
     fn init(base: Base<CharacterBody3D>) -> Self {
+        let gravity: f64 = ProjectSettings::singleton()
+            .get_setting("physics/3d/default_gravity")
+            .to();
         Self {
+            gravity,
             base,
             mouse_mention: Vector2::ZERO,
         }
@@ -30,27 +36,28 @@ impl ICharacterBody3D for Player {
             self.mouse_mention += event.get_relative();
         }
     }
-    fn physics_process(&mut self, _delta: f64) {
+    fn process(&mut self, _delta: f64) {
         self.mouse_mention.y = self.mouse_mention.y.clamp(-1560., 1560.);
         let new_y = self.mouse_mention.x * -0.001;
         self.base_mut().set_basis(Basis::from_euler(
-            EulerOrder::XYZ,
+            EulerOrder::YXZ,
             Vector3 {
                 x: 0.,
                 y: new_y,
                 z: 0.,
             },
         ));
-        let head = self.base_mut().get_node_as::<Node3D>("Head");
+        let mut head = self.base_mut().get_node_as::<Node3D>("Head");
 
         let new_x = self.mouse_mention.y * -0.001;
-        head.get_transform().basis = Basis::from_euler(
-            EulerOrder::XYZ,
+        head.set_basis(Basis::from_euler(
+            EulerOrder::YXZ,
             Vector3 {
                 x: new_x,
                 y: 0.,
                 z: 0.,
             },
-        );
+        ));
     }
+    fn physics_process(&mut self, _delta: f64) {}
 }

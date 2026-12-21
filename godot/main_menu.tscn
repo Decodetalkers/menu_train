@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://v0oem7yhtfqu"]
+[gd_scene format=3 uid="uid://v0oem7yhtfqu"]
 
 [ext_resource type="Texture2D" uid="uid://chdbfu58qsfq7" path="res://assets/dark_dirt.png" id="1_06t4h"]
 [ext_resource type="Texture2D" uid="uid://d3bah1ctqonbx" path="res://assets/title.png" id="2_7vrkn"]
@@ -7,14 +7,14 @@
 [ext_resource type="Texture2D" uid="uid://civnasedxkb41" path="res://assets/button_hover.png" id="5_8qtwp"]
 [ext_resource type="Texture2D" uid="uid://d3undtrdoqgfj" path="res://assets/button_focus.png" id="6_dy7ct"]
 
-[node name="MainMenu" type="MainSene"]
+[node name="MainMenu" type="MainSene" unique_id=1398957356]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=208475110]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,7 +25,7 @@ texture = ExtResource("1_06t4h")
 stretch_mode = 1
 flip_v = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1749539288]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -33,15 +33,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Logo" type="CenterContainer" parent="VBoxContainer"]
+[node name="Logo" type="CenterContainer" parent="VBoxContainer" unique_id=654227668]
 custom_minimum_size = Vector2(0, 350)
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="VBoxContainer/Logo"]
+[node name="TextureRect" type="TextureRect" parent="VBoxContainer/Logo" unique_id=288049989]
 layout_mode = 2
 texture = ExtResource("2_7vrkn")
 
-[node name="SplashHolder" type="SplashController" parent="VBoxContainer/Logo/TextureRect"]
+[node name="SplashHolder" type="SplashController" parent="VBoxContainer/Logo/TextureRect" unique_id=179909259]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -53,7 +53,7 @@ offset_top = -40.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="SplashTitle" type="Label" parent="VBoxContainer/Logo/TextureRect/SplashHolder"]
+[node name="SplashTitle" type="Label" parent="VBoxContainer/Logo/TextureRect/SplashHolder" unique_id=754882129]
 modulate = Color(1, 1, 0.215686, 1)
 layout_mode = 0
 offset_left = -64.0
@@ -64,22 +64,22 @@ rotation = -0.287979
 theme_override_font_sizes/font_size = 53
 text = "Made With Godot"
 
-[node name="BoxHolder" type="HBoxContainer" parent="VBoxContainer"]
+[node name="BoxHolder" type="HBoxContainer" parent="VBoxContainer" unique_id=1215606142]
 layout_mode = 2
 size_flags_vertical = 2
 alignment = 1
 
-[node name="MainButtons" type="VBoxContainer" parent="VBoxContainer/BoxHolder"]
+[node name="MainButtons" type="VBoxContainer" parent="VBoxContainer/BoxHolder" unique_id=1499803718]
 layout_mode = 2
 
-[node name="Start" type="TextureButton" parent="VBoxContainer/BoxHolder/MainButtons"]
+[node name="Start" type="TextureButton" parent="VBoxContainer/BoxHolder/MainButtons" unique_id=615328704]
 layout_mode = 2
 texture_normal = ExtResource("3_nlkkf")
 texture_pressed = ExtResource("4_qe12f")
 texture_hover = ExtResource("5_8qtwp")
 texture_focused = ExtResource("6_dy7ct")
 
-[node name="StartLabel" type="Label" parent="VBoxContainer/BoxHolder/MainButtons/Start"]
+[node name="StartLabel" type="Label" parent="VBoxContainer/BoxHolder/MainButtons/Start" unique_id=406033546]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
