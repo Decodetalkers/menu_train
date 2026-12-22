@@ -4,21 +4,25 @@ use godot::classes::Input;
 use godot::classes::InputEvent;
 use godot::classes::InputEventMouseMotion;
 use godot::classes::ProjectSettings;
+//use godot::classes::RayCast3D;
 use godot::classes::input::MouseMode;
 use godot::prelude::*;
+
+const MOVEMENT_SPEED_GROUND: f64 = 0.6;
+const MOVEMENT_SPEED_ARE: f64 = 0.11;
 
 #[derive(GodotClass)]
 #[class(base=CharacterBody3D)]
 struct Player {
     base: Base<CharacterBody3D>,
     mouse_mention: Vector2,
-    gravity: f64,
+    gravity: f32,
 }
 
 #[godot_api]
 impl ICharacterBody3D for Player {
     fn init(base: Base<CharacterBody3D>) -> Self {
-        let gravity: f64 = ProjectSettings::singleton()
+        let gravity: f32 = ProjectSettings::singleton()
             .get_setting("physics/3d/default_gravity")
             .to();
         Self {
@@ -36,7 +40,7 @@ impl ICharacterBody3D for Player {
             self.mouse_mention += event.get_relative();
         }
     }
-    fn process(&mut self, _delta: f64) {
+    fn process(&mut self, _delta: f32) {
         self.mouse_mention.y = self.mouse_mention.y.clamp(-1560., 1560.);
         let new_y = self.mouse_mention.x * -0.001;
         self.base_mut().set_basis(Basis::from_euler(
@@ -58,6 +62,16 @@ impl ICharacterBody3D for Player {
                 z: 0.,
             },
         ));
+
+        //let mut raycast: Gd<RayCast3D> = self.base_mut().get_node_as("Head/RayCast3d");
+
+        //let position = raycast.get_collision_point();
+        //let ray_normal = raycast.get_collision_normal();
     }
-    fn physics_process(&mut self, _delta: f64) {}
+    fn physics_process(&mut self, delta: f32) {
+        let mut velocity = self.base().get_velocity();
+        velocity.y -= self.gravity * delta;
+        self.base_mut().set_velocity(velocity);
+        self.base_mut().move_and_slide();
+    }
 }
