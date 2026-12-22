@@ -77,17 +77,27 @@ impl ICharacterBody3D for Player {
         let mut movement =
             self.base().get_transform().basis * Vector3::new(movement_vec2.x, 0., movement_vec2.y);
 
-        if self.base().is_on_floor() {
-            movement *= MOVEMENT_SPEED_GROUND;
-        } else {
-            movement *= MOVEMENT_SPEED_ARE;
-        }
+        let friction = self.movement_friction();
+        movement *= friction;
 
         let mut velocity = self.base().get_velocity();
         velocity.y -= self.gravity * delta;
 
+        velocity.x *= friction;
+        velocity.z *= friction;
+
         velocity += Vector3::new(movement.x, 0., movement.z);
         self.base_mut().set_velocity(velocity);
         self.base_mut().move_and_slide();
+    }
+}
+
+impl Player {
+    fn movement_friction(&self) -> f32 {
+        if self.base().is_on_floor() {
+            MOVEMENT_SPEED_GROUND
+        } else {
+            MOVEMENT_SPEED_ARE
+        }
     }
 }
