@@ -152,7 +152,9 @@ impl Chunk {
         let mut collider = CollisionShape3D::new_alloc();
         let shape = BoxShape3D::new_gd();
         collider.set_shape(&shape);
-        collider.get_transform().origin = block_sub_position.to_vector3() + Vector3::ONE / 2.;
+        let mut transform = collider.get_transform();
+        transform.origin = block_sub_position.to_vector3() + Vector3::ONE / 2.;
+        collider.set_transform(transform);
         self.base_mut().add_child(&collider);
     }
 

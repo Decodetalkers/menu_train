@@ -23,4 +23,5 @@ fog_sky_affect = 0.478
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1997589889]
 environment = SubResource("Environment_f3sb7")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="WorldEnvironment" unique_id=1838917160]
+[node name="sun" type="DirectionalLight3D" parent="WorldEnvironment" unique_id=1838917160]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)

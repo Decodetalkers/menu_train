@@ -8,8 +8,8 @@ use godot::classes::ProjectSettings;
 use godot::classes::input::MouseMode;
 use godot::prelude::*;
 
-const MOVEMENT_SPEED_GROUND: f64 = 0.6;
-const MOVEMENT_SPEED_ARE: f64 = 0.11;
+const MOVEMENT_SPEED_GROUND: f32 = 0.6;
+const MOVEMENT_SPEED_ARE: f32 = 0.11;
 
 #[derive(GodotClass)]
 #[class(base=CharacterBody3D)]
@@ -43,6 +43,8 @@ impl ICharacterBody3D for Player {
     fn process(&mut self, _delta: f32) {
         self.mouse_mention.y = self.mouse_mention.y.clamp(-1560., 1560.);
         let new_y = self.mouse_mention.x * -0.001;
+
+        let new_x = self.mouse_mention.y * -0.001;
         self.base_mut().set_basis(Basis::from_euler(
             EulerOrder::YXZ,
             Vector3 {
@@ -53,7 +55,6 @@ impl ICharacterBody3D for Player {
         ));
         let mut head = self.base_mut().get_node_as::<Node3D>("Head");
 
-        let new_x = self.mouse_mention.y * -0.001;
         head.set_basis(Basis::from_euler(
             EulerOrder::YXZ,
             Vector3 {
@@ -69,8 +70,23 @@ impl ICharacterBody3D for Player {
         //let ray_normal = raycast.get_collision_normal();
     }
     fn physics_process(&mut self, delta: f32) {
+        let input = Input::singleton();
+        let movement_vec2 =
+            input.get_vector("move_left", "move_right", "move_forward", "move_back");
+
+        let mut movement =
+            self.base().get_transform().basis * Vector3::new(movement_vec2.x, 0., movement_vec2.y);
+
+        if self.base().is_on_floor() {
+            movement *= MOVEMENT_SPEED_GROUND;
+        } else {
+            movement *= MOVEMENT_SPEED_ARE;
+        }
+
         let mut velocity = self.base().get_velocity();
         velocity.y -= self.gravity * delta;
+
+        velocity += Vector3::new(movement.x, 0., movement.z);
         self.base_mut().set_velocity(velocity);
         self.base_mut().move_and_slide();
     }

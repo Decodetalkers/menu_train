@@ -105,10 +105,10 @@ impl INode3D for MainWorld {
                     }
                     let mut chunk = Chunk::new_alloc();
                     chunk.bind_mut().chunk_position = chunk_position;
-                    self.chunks.insert(chunk_position, chunk.clone());
                     self.base_mut()
                         .get_node_as::<Node>("TheWorld")
                         .add_child(&chunk);
+                    self.chunks.insert(chunk_position, chunk);
                     return;
                 }
             }
