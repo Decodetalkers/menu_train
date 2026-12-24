@@ -9,7 +9,9 @@ use godot::classes::input::MouseMode;
 use godot::prelude::*;
 
 const MOVEMENT_SPEED_GROUND: f32 = 0.6;
+const MOVEMENT_FRICTION_GROUND: f32 = 0.9;
 const MOVEMENT_SPEED_ARE: f32 = 0.11;
+const MOVEMENT_FRICTION_ARE: f32 = 0.98;
 
 #[derive(GodotClass)]
 #[class(base=CharacterBody3D)]
@@ -78,7 +80,8 @@ impl ICharacterBody3D for Player {
             self.base().get_transform().basis * Vector3::new(movement_vec2.x, 0., movement_vec2.y);
 
         let friction = self.movement_friction();
-        movement *= friction;
+        let speed = self.movement_speed();
+        movement *= speed;
 
         let mut velocity = self.base().get_velocity();
         velocity.y -= self.gravity * delta;
@@ -89,11 +92,23 @@ impl ICharacterBody3D for Player {
         velocity += Vector3::new(movement.x, 0., movement.z);
         self.base_mut().set_velocity(velocity);
         self.base_mut().move_and_slide();
+
+        if self.base().is_on_floor() && input.is_action_pressed("jump") {
+            velocity.y = 7.5;
+            self.base_mut().set_velocity(velocity);
+        }
     }
 }
 
 impl Player {
     fn movement_friction(&self) -> f32 {
+        if self.base().is_on_floor() {
+            MOVEMENT_FRICTION_GROUND
+        } else {
+            MOVEMENT_FRICTION_ARE
+        }
+    }
+    fn movement_speed(&self) -> f32 {
         if self.base().is_on_floor() {
             MOVEMENT_SPEED_GROUND
         } else {
