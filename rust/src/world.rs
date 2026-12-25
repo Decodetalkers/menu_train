@@ -49,7 +49,6 @@ impl MainWorld {
             drop(chunk_bind);
             chunk.queue_free();
 
-            godot_print!("deleted {}", chunk_position_key);
             self.chunks.remove(&chunk_position_key);
             deleted_this_frame += 1;
 
