@@ -57,7 +57,7 @@ fn calculate_block_verts(Vector3i { x, y, z }: Vector3i) -> Vec<Vector3> {
     ]
 }
 
-fn calculate_block_uvs(block_id: i32) -> [Vector2; 4] {
+pub fn calculate_block_uvs(block_id: i32) -> [Vector2; 4] {
     let row = (block_id / TEXTURE_SHEET_WIDTH) as f32;
     let col = (block_id % TEXTURE_SHEET_WIDTH) as f32;
     [

@@ -5,8 +5,11 @@ use godot::classes::InputEvent;
 use godot::classes::InputEventMouseMotion;
 use godot::classes::ProjectSettings;
 //use godot::classes::RayCast3D;
+use godot::classes::TextureRect;
 use godot::classes::input::MouseMode;
 use godot::prelude::*;
+
+use crate::chunk::calculate_block_uvs;
 
 const MOVEMENT_SPEED_GROUND: f32 = 0.6;
 const MOVEMENT_FRICTION_GROUND: f32 = 0.9;
@@ -19,6 +22,16 @@ struct Player {
     base: Base<CharacterBody3D>,
     mouse_mention: Vector2,
     gravity: f32,
+    selected_block: i32,
+}
+
+fn wrapi(mut selected_block: i32, start: i32, end: i32) -> i32 {
+    if selected_block > end {
+        selected_block = start;
+    } else if selected_block < start {
+        selected_block = end;
+    }
+    selected_block
 }
 
 #[godot_api]
@@ -31,6 +44,7 @@ impl ICharacterBody3D for Player {
             gravity,
             base,
             mouse_mention: Vector2::ZERO,
+            selected_block: 6,
         }
     }
     fn ready(&mut self) {
@@ -65,6 +79,28 @@ impl ICharacterBody3D for Player {
                 z: 0.,
             },
         ));
+
+        let mut block_texture = self.base_mut().get_node_as::<TextureRect>("TextureRect");
+
+        let input = Input::singleton();
+
+        if input.is_action_just_pressed("prev_block") {
+            self.selected_block -= 1;
+        } else if input.is_action_just_pressed("next_block") {
+            self.selected_block += 1;
+        }
+        self.selected_block = wrapi(self.selected_block, 1, 30);
+
+        let uv = calculate_block_uvs(self.selected_block);
+
+        let Some(mut texture) = block_texture.get_texture() else {
+            return;
+        };
+        texture.set(
+            "region",
+            &Rect2::new(uv[0] * 512., Vector2::ONE * 64.).to_variant(),
+        );
+        block_texture.set_texture(&texture);
 
         //let mut raycast: Gd<RayCast3D> = self.base_mut().get_node_as("Head/RayCast3d");
 
