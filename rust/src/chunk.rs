@@ -8,6 +8,7 @@ use godot::classes::SurfaceTool;
 use godot::classes::mesh;
 use godot::prelude::*;
 use std::cell::OnceCell;
+use std::sync::{Arc, Mutex};
 
 use crate::settings::*;
 use crate::world::MainWorld;
@@ -36,6 +37,7 @@ pub struct Chunk {
     base: Base<StaticBody3D>,
     pub data: HashMap<Vector3i, i32>,
     world: OnceCell<Gd<MainWorld>>,
+    pub task: Arc<Mutex<Option<godot::task::TaskHandle>>>,
 }
 
 #[inline]
@@ -282,6 +284,7 @@ impl IStaticBody3D for Chunk {
             chunk_position: Vector3i::ZERO,
             data: HashMap::new(),
             world: OnceCell::new(),
+            task: Arc::new(Mutex::new(None)),
         }
     }
     fn ready(&mut self) {
@@ -304,10 +307,12 @@ impl IStaticBody3D for Chunk {
         self.generate_chunk_collider();
         let this = self.to_gd();
 
+        let self_task = self.task.clone();
         let _guard = self.base_mut();
 
-        godot::task::spawn(async move {
+        let task = godot::task::spawn(async move {
             Self::generate_chunk_mesh(this);
         });
+        *self_task.lock().unwrap() = Some(task);
     }
 }
